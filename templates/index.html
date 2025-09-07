@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Art Converter</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3 3v18h18V3H3zm16 2v14H5V5h14zM7 7h6v6H9v2H7V7zm8 6h-2v2h-2v2h2v-2h2v2h2v-2h-2v-2zm0 0h2v-2h-2v2zM9 9v2h2V9H9z" fill="currentColor"/>
+                </svg>
+                <span>Pixel Art Converter</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-container">
+        <!-- Upload Section (shown initially) -->
+        <div class="upload-section" id="uploadSection">
+            <div class="upload-area" id="uploadArea">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="upload-icon">
+                    <path d="M11 5V3h2v2h2v2h2v2h-2V7h-2v10h-2V7H9v2H7V7h2V5h2zM3 15v6h18v-6h-2v4H5v-4H3z" fill="currentColor"/>
+                </svg>
+                <h2>Drop your image here</h2>
+                <p>or <button class="browse-btn" id="browseBtn">browse files</button></p>
+                <small>Supports JPG, PNG, GIF, WebP</small>
+                <input type="file" id="fileInput" accept="image/*" style="display: none;">
+            </div>
+        </div>
+
+        <!-- Main Interface (hidden initially) -->
+        <div class="main-interface" id="mainInterface" style="display: none;">
+            <!-- Sidebar Controls -->
+            <aside class="sidebar">
+                <div class="controls">
+                    <h3>Settings</h3>
+                    
+                    <!-- Pixel Size -->
+                    <div class="control-group">
+                        <label for="gridDensity">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M2 2h20v20H2V2zm2 2v4h4V4H4zm6 0v4h4V4h-4zm6 0v4h4V4h-4zm4 6h-4v4h4v-4zm0 6h-4v4h4v-4zm-6 4v-4h-4v4h4zm-6 0v-4H4v4h4zm-4-6h4v-4H4v4zm6-4v4h4v-4h-4z" fill="currentColor"/>
+                            </svg>
+                            Pixel Size
+                        </label>
+                        <div class="slider-container">
+                            <input type="range" id="gridDensity" min="4" max="64" value="16" step="1">
+                            <span class="slider-value" id="gridDensityValue">16</span>
+                        </div>
+                    </div>
+
+                    <!-- Color Palette -->
+                    <div class="control-group">
+                        <label for="colorPalette">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M14 2h8v20H12V2h2zm6 2h-6v16h6V4zM10 20H4v-6h6v-2H6v-2H4V8h2V6h2V4h2V2H8v2H6v2H4v2H2v2h2v2H2v10h8v-2zm8-4h-2v2h2v-2z" fill="currentColor"/>
+                            </svg>
+                            Color Palette
+                        </label>
+                        <select id="colorPalette">
+                            <option value="none">Original Colors</option>
+                            <option value="game_boy">Game Boy</option>
+                            <option value="nes">NES</option>
+                            <option value="commodore_64">Commodore 64</option>
+                            <option value="cga">CGA</option>
+                            <option value="grayscale">Grayscale</option>
+                            <option value="custom">Custom</option>
+                        </select>
+                    </div>
+
+                    <!-- Number of Colors (only for custom) -->
+                    <div class="control-group" id="colorCountGroup" style="display: none;">
+                        <label for="colorCount">Colors</label>
+                        <div class="slider-container">
+                            <input type="range" id="colorCount" min="2" max="64" value="16" step="1">
+                            <span class="slider-value" id="colorCountValue">16</span>
+                        </div>
+                    </div>
+
+                    <!-- Grayscale Toggle -->
+                    <div class="control-group">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="grayscaleToggle">
+                            <span class="toggle-slider"></span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M3 3h18v18H3V3zm16 4h-2v2h-2v2h-2v2h-2v2H9v2H7v2h12V7z" fill="currentColor"/>
+                            </svg>
+                            Grayscale
+                        </label>
+                    </div>
+
+                    <!-- Download Section -->
+                    <div class="download-section">
+                        <h4>Export</h4>
+                        <button class="download-btn" id="downloadPNG">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M13 17V3h-2v10H9v-2H7v2h2v2h2v2h2zm8 2v-4h-2v4H5v-4H3v6h18v-2zm-8-6v2h2v-2h2v-2h-2v2h-2z" fill="currentColor"/>
+                            </svg>
+                            PNG
+                        </button>
+                        <button class="download-btn" id="downloadSVG">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M13 17V3h-2v10H9v-2H7v2h2v2h2v2h2zm8 2v-4h-2v4H5v-4H3v6h18v-2zm-8-6v2h2v-2h2v-2h-2v2h-2z" fill="currentColor"/>
+                            </svg>
+                            SVG
+                        </button>
+                    </div>
+
+                    <!-- New Image Button -->
+                    <button class="new-image-btn" id="newImageBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7V4z" fill="currentColor"/>
+                        </svg>
+                        New Image
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="content">
+                <div class="image-comparison">
+                    <div class="image-panel">
+                        <div class="panel-header">
+                            <h3>Original</h3>
+                            <span class="image-info" id="originalInfo"></span>
+                        </div>
+                        <div class="image-container">
+                            <img id="originalImage" alt="Original image">
+                        </div>
+                    </div>
+                    
+                    <div class="image-panel">
+                        <div class="panel-header">
+                            <h3>Pixel Art</h3>
+                            <span class="image-info" id="pixelArtInfo"></span>
+                        </div>
+                        <div class="image-container">
+                            <img id="pixelArtImage" alt="Pixel art version">
+                            <div class="loading-overlay" id="loadingOverlay">
+                                <div class="spinner"></div>
+                                <span>Processing...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast" id="toast" style="display: none;">
+        <span class="toast-text" id="toastText"></span>
+        <button class="toast-close" id="toastClose">×</button>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div class="loading-indicator" id="loadingIndicator" style="display: none;">
+        <div class="spinner"></div>
+        <span>Processing your image...</span>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

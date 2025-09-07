@@ -1,0 +1,15 @@
+{
+  "name": "pixels",
+  "version": "1.0.0",
+  "description": "A beautiful web application that transforms your images into retro pixel art masterpieces! Upload any image and convert it to pixel art with customizable parameters including grid density, color palettes, and grayscale mode.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "pixelarticons": "^1.8.0"
+  }
+}
