@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gradient Editor - Pixel Art Converter</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .editor-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 350px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: rgba(13, 17, 23, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 20px;
+            z-index: 1000;
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .editor-header h2 {
+            font-size: 18px;
+            margin: 0;
+            color: #ffffff;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: #8b949e;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 0;
+        }
+        
+        .close-btn:hover {
+            color: #ffffff;
+        }
+        
+        .gradient-group {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .gradient-group h3 {
+            font-size: 14px;
+            margin: 0 0 15px 0;
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+        
+        .control-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .control-row label {
+            font-size: 12px;
+            color: #94a3b8;
+            min-width: 60px;
+        }
+        
+        .control-row input[type="range"] {
+            flex: 1;
+            margin: 0 10px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .control-row input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #1f6feb;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .control-row .value {
+            font-size: 11px;
+            color: #cbd5e1;
+            min-width: 35px;
+            text-align: right;
+        }
+        
+        .color-input {
+            width: 40px;
+            height: 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: none;
+        }
+        
+        .export-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .export-btn, .reset-btn {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #1a9833, #2ea043);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .reset-btn {
+            background: linear-gradient(135deg, #da3633, #f85149);
+        }
+        
+        .export-btn:hover, .reset-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .css-output {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 11px;
+            color: #94a3b8;
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .toggle-btn {
+            position: fixed;
+            top: 20px;
+            right: 380px;
+            padding: 8px 12px;
+            background: rgba(13, 17, 23, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+            z-index: 1001;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="toggle-btn" onclick="toggleEditor()">🎨 Gradient Editor</div>
+    
+    <div class="editor-panel" id="editorPanel">
+        <div class="editor-header">
+            <h2>🌈 Live Gradient Editor</h2>
+            <button class="close-btn" onclick="toggleEditor()">×</button>
+        </div>
+        
+        <!-- Upload Area Gradients -->
+        <div class="gradient-group">
+            <h3>📤 Upload Area - Blue Base</h3>
+            <div class="control-row">
+                <label>Opacity:</label>
+                <input type="range" id="upload-blue-opacity" min="0" max="100" value="60" oninput="updateGradient()">
+                <span class="value" id="upload-blue-opacity-val">0.6</span>
+            </div>
+            <div class="control-row">
+                <label>X Pos:</label>
+                <input type="range" id="upload-blue-x" min="40" max="60" value="48" oninput="updateGradient()">
+                <span class="value" id="upload-blue-x-val">48%</span>
+            </div>
+            <div class="control-row">
+                <label>Y Pos:</label>
+                <input type="range" id="upload-blue-y" min="40" max="60" value="45" oninput="updateGradient()">
+                <span class="value" id="upload-blue-y-val">45%</span>
+            </div>
+            <div class="control-row">
+                <label>Rotation:</label>
+                <input type="range" id="upload-blue-rotation" min="-30" max="30" value="-8" oninput="updateGradient()">
+                <span class="value" id="upload-blue-rotation-val">-8°</span>
+            </div>
+            <div class="control-row">
+                <label>Scale:</label>
+                <input type="range" id="upload-blue-scale" min="80" max="120" value="100" oninput="updateGradient()">
+                <span class="value" id="upload-blue-scale-val">1.0</span>
+            </div>
+            <div class="control-row">
+                <label>Blur:</label>
+                <input type="range" id="upload-blue-blur" min="20" max="80" value="50" oninput="updateGradient()">
+                <span class="value" id="upload-blue-blur-val">50px</span>
+            </div>
+        </div>
+        
+        <!-- Upload Area Orange -->
+        <div class="gradient-group">
+            <h3>🟠 Upload Area - Orange</h3>
+            <div class="control-row">
+                <label>Opacity:</label>
+                <input type="range" id="upload-orange-opacity" min="0" max="100" value="40" oninput="updateGradient()">
+                <span class="value" id="upload-orange-opacity-val">0.4</span>
+            </div>
+            <div class="control-row">
+                <label>X Pos:</label>
+                <input type="range" id="upload-orange-x" min="40" max="60" value="52" oninput="updateGradient()">
+                <span class="value" id="upload-orange-x-val">52%</span>
+            </div>
+            <div class="control-row">
+                <label>Y Pos:</label>
+                <input type="range" id="upload-orange-y" min="40" max="60" value="55" oninput="updateGradient()">
+                <span class="value" id="upload-orange-y-val">55%</span>
+            </div>
+            <div class="control-row">
+                <label>Rotation:</label>
+                <input type="range" id="upload-orange-rotation" min="-30" max="30" value="12" oninput="updateGradient()">
+                <span class="value" id="upload-orange-rotation-val">12°</span>
+            </div>
+            <div class="control-row">
+                <label>Scale:</label>
+                <input type="range" id="upload-orange-scale" min="80" max="120" value="100" oninput="updateGradient()">
+                <span class="value" id="upload-orange-scale-val">1.0</span>
+            </div>
+        </div>
+        
+        <!-- Upload Area Green -->
+        <div class="gradient-group">
+            <h3>🟢 Upload Area - Green</h3>
+            <div class="control-row">
+                <label>Opacity:</label>
+                <input type="range" id="upload-green-opacity" min="0" max="100" value="30" oninput="updateGradient()">
+                <span class="value" id="upload-green-opacity-val">0.3</span>
+            </div>
+            <div class="control-row">
+                <label>X Pos:</label>
+                <input type="range" id="upload-green-x" min="40" max="60" value="53" oninput="updateGradient()">
+                <span class="value" id="upload-green-x-val">53%</span>
+            </div>
+            <div class="control-row">
+                <label>Y Pos:</label>
+                <input type="range" id="upload-green-y" min="40" max="60" value="47" oninput="updateGradient()">
+                <span class="value" id="upload-green-y-val">47%</span>
+            </div>
+            <div class="control-row">
+                <label>Rotation:</label>
+                <input type="range" id="upload-green-rotation" min="-30" max="30" value="25" oninput="updateGradient()">
+                <span class="value" id="upload-green-rotation-val">25°</span>
+            </div>
+        </div>
+        
+        <!-- Sidebar Gradients (simplified for space) -->
+        <div class="gradient-group">
+            <h3>⚙️ Sidebar Gradients</h3>
+            <div class="control-row">
+                <label>Purple:</label>
+                <input type="range" id="sidebar-purple-opacity" min="0" max="100" value="50" oninput="updateGradient()">
+                <span class="value" id="sidebar-purple-opacity-val">0.5</span>
+            </div>
+            <div class="control-row">
+                <label>Green:</label>
+                <input type="range" id="sidebar-green-opacity" min="0" max="100" value="40" oninput="updateGradient()">
+                <span class="value" id="sidebar-green-opacity-val">0.4</span>
+            </div>
+            <div class="control-row">
+                <label>Orange:</label>
+                <input type="range" id="sidebar-orange-opacity" min="0" max="100" value="30" oninput="updateGradient()">
+                <span class="value" id="sidebar-orange-opacity-val">0.3</span>
+            </div>
+        </div>
+        
+        <!-- Export Section -->
+        <div class="export-section">
+            <button class="export-btn" onclick="exportCSS()">💾 Export CSS</button>
+            <button class="reset-btn" onclick="resetToDefaults()">🔄 Reset to Defaults</button>
+            <div class="css-output hidden" id="cssOutput"></div>
+        </div>
+    </div>
+
+    <!-- Original content -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3 3v18h18V3H3zm16 2v14H5V5h14zM7 7h6v6H9v2H7V7zm8 6h-2v2h-2v2h2v-2h2v2h2v-2h-2v-2zm0 0h2v-2h-2v2zM9 9v2h2V9H9z" fill="currentColor"/>
+                </svg>
+                <span>Pixel Art Converter - Gradient Editor</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-container">
+        <div class="upload-section" id="uploadSection">
+            <div class="green-layer" id="uploadGreenLayer"></div>
+            <div class="upload-area" id="uploadArea">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="upload-icon">
+                    <path d="M11 5V3h2v2h2v2h2v2h-2V7h-2v10h-2V7H9v2H7V7h2V5h2zM3 15v6h18v-6h-2v4H5v-4H3z" fill="currentColor"/>
+                </svg>
+                <h2>Drop your image here</h2>
+                <p>or <button class="browse-btn">browse files</button></p>
+                <small>Supports JPG, PNG, GIF, WebP</small>
+            </div>
+        </div>
+
+        <div class="main-interface" style="display: block; margin-top: 40px;">
+            <div class="sidebar-orange" id="sidebarOrange"></div>
+            <aside class="sidebar">
+                <div class="controls">
+                    <h3>Settings</h3>
+                    <div class="control-group">
+                        <label>Sample controls for reference</label>
+                    </div>
+                </div>
+            </aside>
+            <main class="content">
+                <div class="image-panel">
+                    <div class="panel-header">
+                        <h3>Preview Area</h3>
+                    </div>
+                    <div class="image-container">
+                        <p style="color: #8b949e; text-align: center;">
+                            Use the gradient editor to adjust cosmic effects in real-time!
+                        </p>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        let editorVisible = true;
+        
+        function toggleEditor() {
+            const panel = document.getElementById('editorPanel');
+            editorVisible = !editorVisible;
+            panel.classList.toggle('hidden', !editorVisible);
+        }
+        
+        function updateGradient() {
+            // Update display values
+            updateDisplayValues();
+            
+            // Apply changes to gradients
+            applyGradientChanges();
+        }
+        
+        function updateDisplayValues() {
+            // Update all value displays
+            const inputs = document.querySelectorAll('input[type="range"]');
+            inputs.forEach(input => {
+                const valueSpan = document.getElementById(input.id + '-val');
+                if (valueSpan) {
+                    let value = input.value;
+                    if (input.id.includes('opacity')) {
+                        valueSpan.textContent = (value / 100).toFixed(1);
+                    } else if (input.id.includes('rotation')) {
+                        valueSpan.textContent = value + '°';
+                    } else if (input.id.includes('scale')) {
+                        valueSpan.textContent = (value / 100).toFixed(1);
+                    } else if (input.id.includes('blur')) {
+                        valueSpan.textContent = value + 'px';
+                    } else if (input.id.includes('-x') || input.id.includes('-y')) {
+                        valueSpan.textContent = value + '%';
+                    }
+                }
+            });
+        }
+        
+        function applyGradientChanges() {
+            // Get all values
+            const values = {};
+            const inputs = document.querySelectorAll('input[type="range"]');
+            inputs.forEach(input => {
+                values[input.id] = input.value;
+            });
+            
+            // Apply to upload section blue base
+            const uploadSection = document.querySelector('.upload-section');
+            if (uploadSection) {
+                const blueOpacity = values['upload-blue-opacity'] / 100;
+                const blueX = values['upload-blue-x'];
+                const blueY = values['upload-blue-y'];
+                const blueRotation = values['upload-blue-rotation'];
+                const blueScale = values['upload-blue-scale'] / 100;
+                const blueBlur = values['upload-blue-blur'];
+                
+                // Update CSS custom properties for real-time preview
+                document.documentElement.style.setProperty('--upload-blue-opacity', blueOpacity);
+                document.documentElement.style.setProperty('--upload-blue-x', blueX + '%');
+                document.documentElement.style.setProperty('--upload-blue-y', blueY + '%');
+                document.documentElement.style.setProperty('--upload-blue-rotation', blueRotation + 'deg');
+                document.documentElement.style.setProperty('--upload-blue-scale', blueScale);
+                document.documentElement.style.setProperty('--upload-blue-blur', blueBlur + 'px');
+            }
+            
+            // Apply orange values
+            const orangeOpacity = values['upload-orange-opacity'] / 100;
+            const orangeX = values['upload-orange-x'];
+            const orangeY = values['upload-orange-y'];
+            const orangeRotation = values['upload-orange-rotation'];
+            const orangeScale = values['upload-orange-scale'] / 100;
+            
+            document.documentElement.style.setProperty('--upload-orange-opacity', orangeOpacity);
+            document.documentElement.style.setProperty('--upload-orange-x', orangeX + '%');
+            document.documentElement.style.setProperty('--upload-orange-y', orangeY + '%');
+            document.documentElement.style.setProperty('--upload-orange-rotation', orangeRotation + 'deg');
+            document.documentElement.style.setProperty('--upload-orange-scale', orangeScale);
+            
+            // Apply green values
+            const greenOpacity = values['upload-green-opacity'] / 100;
+            const greenX = values['upload-green-x'];
+            const greenY = values['upload-green-y'];
+            const greenRotation = values['upload-green-rotation'];
+            
+            document.documentElement.style.setProperty('--upload-green-opacity', greenOpacity);
+            document.documentElement.style.setProperty('--upload-green-x', greenX + '%');
+            document.documentElement.style.setProperty('--upload-green-y', greenY + '%');
+            document.documentElement.style.setProperty('--upload-green-rotation', greenRotation + 'deg');
+            
+            // Apply sidebar values
+            const sidebarPurpleOpacity = values['sidebar-purple-opacity'] / 100;
+            const sidebarGreenOpacity = values['sidebar-green-opacity'] / 100;
+            const sidebarOrangeOpacity = values['sidebar-orange-opacity'] / 100;
+            
+            document.documentElement.style.setProperty('--sidebar-purple-opacity', sidebarPurpleOpacity);
+            document.documentElement.style.setProperty('--sidebar-green-opacity', sidebarGreenOpacity);
+            document.documentElement.style.setProperty('--sidebar-orange-opacity', sidebarOrangeOpacity);
+        }
+        
+        function exportCSS() {
+            const values = {};
+            const inputs = document.querySelectorAll('input[type="range"]');
+            inputs.forEach(input => {
+                values[input.id] = input.value;
+            });
+            
+            const css = generateCSS(values);
+            const output = document.getElementById('cssOutput');
+            output.textContent = css;
+            output.classList.remove('hidden');
+            
+            // Copy to clipboard
+            navigator.clipboard.writeText(css).then(() => {
+                alert('CSS copied to clipboard! 📋');
+            });
+        }
+        
+        function generateCSS(values) {
+            return `/* Generated Gradient CSS */
+:root {
+    --upload-blue-opacity: ${values['upload-blue-opacity'] / 100};
+    --upload-blue-x: ${values['upload-blue-x']}%;
+    --upload-blue-y: ${values['upload-blue-y']}%;
+    --upload-blue-rotation: ${values['upload-blue-rotation']}deg;
+    --upload-blue-scale: ${values['upload-blue-scale'] / 100};
+    --upload-blue-blur: ${values['upload-blue-blur']}px;
+    
+    --upload-orange-opacity: ${values['upload-orange-opacity'] / 100};
+    --upload-orange-x: ${values['upload-orange-x']}%;
+    --upload-orange-y: ${values['upload-orange-y']}%;
+    --upload-orange-rotation: ${values['upload-orange-rotation']}deg;
+    --upload-orange-scale: ${values['upload-orange-scale'] / 100};
+    
+    --upload-green-opacity: ${values['upload-green-opacity'] / 100};
+    --upload-green-x: ${values['upload-green-x']}%;
+    --upload-green-y: ${values['upload-green-y']}%;
+    --upload-green-rotation: ${values['upload-green-rotation']}deg;
+    
+    --sidebar-purple-opacity: ${values['sidebar-purple-opacity'] / 100};
+    --sidebar-green-opacity: ${values['sidebar-green-opacity'] / 100};
+    --sidebar-orange-opacity: ${values['sidebar-orange-opacity'] / 100};
+}
+
+/* Apply these values to your gradient CSS */`;
+        }
+        
+        function resetToDefaults() {
+            // Reset all inputs to default values
+            document.getElementById('upload-blue-opacity').value = 60;
+            document.getElementById('upload-blue-x').value = 48;
+            document.getElementById('upload-blue-y').value = 45;
+            document.getElementById('upload-blue-rotation').value = -8;
+            document.getElementById('upload-blue-scale').value = 100;
+            document.getElementById('upload-blue-blur').value = 50;
+            
+            document.getElementById('upload-orange-opacity').value = 40;
+            document.getElementById('upload-orange-x').value = 52;
+            document.getElementById('upload-orange-y').value = 55;
+            document.getElementById('upload-orange-rotation').value = 12;
+            document.getElementById('upload-orange-scale').value = 100;
+            
+            document.getElementById('upload-green-opacity').value = 30;
+            document.getElementById('upload-green-x').value = 53;
+            document.getElementById('upload-green-y').value = 47;
+            document.getElementById('upload-green-rotation').value = 25;
+            
+            document.getElementById('sidebar-purple-opacity').value = 50;
+            document.getElementById('sidebar-green-opacity').value = 40;
+            document.getElementById('sidebar-orange-opacity').value = 30;
+            
+            updateGradient();
+        }
+        
+        // Initialize
+        updateGradient();
+    </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "name": "cosmic-glassmorphism",
+  "version": "1.0.0",
+  "description": "Advanced dynamic cosmic glassmorphism with cursor-tracking light sources and multi-layer glass reflections",
+  "main": "css/glassmorphism.css",
+  "files": [
+    "css/",
+    "js/",
+    "docs/",
+    "examples/"
+  ],
+  "keywords": [
+    "glassmorphism",
+    "css",
+    "ui",
+    "design-system",
+    "cosmic",
+    "aurora",
+    "cursor-tracking",
+    "glass-effects"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/cosmic-glassmorphism.git"
+  },
+  "homepage": "https://github.com/yourusername/cosmic-glassmorphism#readme",
+  "bugs": {
+    "url": "https://github.com/yourusername/cosmic-glassmorphism/issues"
+  },
+  "scripts": {
+    "build": "echo 'Build process would go here'",
+    "demo": "echo 'Demo server would start here'"
+  },
+  "peerDependencies": {},
+  "devDependencies": {}
+}

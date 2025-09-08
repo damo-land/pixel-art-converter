@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌌 Cosmic Glassmorphism - Examples</title>
+    <link rel="stylesheet" href="../css/glassmorphism.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            background: 
+                radial-gradient(circle 400px at var(--cursor-x) var(--cursor-y), 
+                    rgba(255, 255, 255, 0.03) 0%, 
+                    transparent 50%),
+                linear-gradient(135deg, 
+                    var(--bg-primary) 0%, 
+                    #0a0e13 50%, 
+                    var(--bg-primary) 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            transition: background 0.3s ease;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            padding: 20px 0;
+        }
+        
+        .example-section {
+            margin-bottom: 40px;
+        }
+        
+        .example-title {
+            color: var(--text-primary);
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .glass-demo {
+            padding: 30px;
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .controls h3 {
+            margin: 0 0 10px 0;
+            font-size: 16px;
+        }
+        
+        .controls p {
+            margin: 5px 0;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="controls">
+        <h3>🎮 Controls</h3>
+        <p>Press <strong>L</strong> to toggle cursor tracking</p>
+        <p>Move your mouse to see effects</p>
+    </div>
+
+    <div class="container">
+        <!-- Basic Glass -->
+        <div class="example-section">
+            <h2 class="example-title">Basic Glass</h2>
+            <div class="glass glass-demo">
+                <div class="glass-content">
+                    <h2 class="glass-title">Basic Glass</h2>
+                    <p class="glass-text">Simple glassmorphism effect without aura</p>
+                    <small class="glass-small-text">No data attributes needed</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cosmic Blue -->
+        <div class="example-section">
+            <h2 class="example-title">Cosmic Blue</h2>
+            <div class="glass glass-demo" data-aura="cosmic-blue" data-intensity="0.8">
+                <div class="glass-content">
+                    <h2 class="glass-title">Cosmic Blue</h2>
+                    <p class="glass-text">Blue cosmic aura with medium intensity</p>
+                    <small class="glass-small-text">data-aura="cosmic-blue" data-intensity="0.8"</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cosmic Purple -->
+        <div class="example-section">
+            <h2 class="example-title">Cosmic Purple</h2>
+            <div class="glass glass-demo" data-aura="cosmic-purple" data-intensity="0.7">
+                <div class="glass-content">
+                    <h2 class="glass-title">Cosmic Purple</h2>
+                    <p class="glass-text">Purple cosmic aura with cursor tracking</p>
+                    <small class="glass-small-text">data-aura="cosmic-purple" data-cursor-tracking="true"</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cosmic Green -->
+        <div class="example-section">
+            <h2 class="example-title">Cosmic Green</h2>
+            <div class="glass glass-demo" data-aura="cosmic-green" data-intensity="0.6" data-size="large">
+                <div class="glass-content">
+                    <h2 class="glass-title">Cosmic Green</h2>
+                    <p class="glass-text">Green cosmic aura with large size</p>
+                    <small class="glass-small-text">data-aura="cosmic-green" data-size="large"</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cosmic Orange -->
+        <div class="example-section">
+            <h2 class="example-title">Cosmic Orange</h2>
+            <div class="glass glass-demo" data-aura="cosmic-orange" data-intensity="1.0" data-cursor-tracking="true">
+                <div class="glass-content">
+                    <h2 class="glass-title">Cosmic Orange</h2>
+                    <p class="glass-text">Orange cosmic aura with full intensity and cursor tracking</p>
+                    <small class="glass-small-text">data-aura="cosmic-orange" data-intensity="1.0" data-cursor-tracking="true"</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Small Size -->
+        <div class="example-section">
+            <h2 class="example-title">Small Size</h2>
+            <div class="glass glass-demo" data-aura="cosmic-blue" data-intensity="0.5" data-size="small">
+                <div class="glass-content">
+                    <h2 class="glass-title">Small Aura</h2>
+                    <p class="glass-text">Compact cosmic aura</p>
+                    <small class="glass-small-text">data-size="small"</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Extra Large -->
+        <div class="example-section">
+            <h2 class="example-title">Extra Large</h2>
+            <div class="glass glass-demo" data-aura="cosmic-purple" data-intensity="0.4" data-size="xlarge">
+                <div class="glass-content">
+                    <h2 class="glass-title">Extra Large</h2>
+                    <p class="glass-text">Massive cosmic aura effect</p>
+                    <small class="glass-small-text">data-size="xlarge"</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Low Intensity -->
+        <div class="example-section">
+            <h2 class="example-title">Low Intensity</h2>
+            <div class="glass glass-demo" data-aura="cosmic-green" data-intensity="0.3">
+                <div class="glass-content">
+                    <h2 class="glass-title">Subtle Effect</h2>
+                    <p class="glass-text">Very subtle cosmic aura</p>
+                    <small class="glass-small-text">data-intensity="0.3"</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- High Intensity -->
+        <div class="example-section">
+            <h2 class="example-title">High Intensity</h2>
+            <div class="glass glass-demo" data-aura="cosmic-orange" data-intensity="1.0" data-cursor-tracking="true">
+                <div class="glass-content">
+                    <h2 class="glass-title">Intense Effect</h2>
+                    <p class="glass-text">Maximum intensity cosmic aura</p>
+                    <small class="glass-small-text">data-intensity="1.0"</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/cursor-light.js"></script>
+    <script>
+        // Add some interactive examples
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🌌 Cosmic Glassmorphism Examples Loaded');
+            console.log('Press L to toggle cursor tracking');
+            console.log('Move your mouse to see interactive effects');
+        });
+    </script>
+</body>
+</html>

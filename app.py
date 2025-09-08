@@ -37,6 +37,11 @@ def index():
     """Main page"""
     return render_template('index.html')
 
+@app.route('/gradient-editor')
+def gradient_editor():
+    """Gradient editor for fine-tuning cosmic effects"""
+    return render_template('gradient-editor.html')
+
 @app.route('/api/palettes')
 def get_palettes():
     """Get available color palettes"""
